@@ -17,6 +17,18 @@ variable "gcp_region" {
   default     = "europe-west2"
 }
 
+variable "smart_home_function" {
+  description = "Name of the Cloud Run function that serves the smart home page, which is also the path prefix routed to it."
+  type        = string
+  default     = "get-smart-home"
+}
+
+variable "smart_home_region" {
+  description = "GCP region the smart home function runs in; combined with the project to form its backend host."
+  type        = string
+  default     = "europe-west1"
+}
+
 variable "request_auth_secret_name" {
   description = "Secret Manager secret holding the shared X-Request-Auth gate value (the same secret the Cloud Functions read)."
   type        = string
