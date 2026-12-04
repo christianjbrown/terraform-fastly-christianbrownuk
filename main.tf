@@ -10,6 +10,10 @@
 # a single source of truth (e.g. europe-west2-christianbrown.cloudfunctions.net).
 locals {
   backend_host = "${var.gcp_region}-${var.gcp_project}.cloudfunctions.net"
+
+  # get-smart-home runs in a different region from the older functions, so it has
+  # its own Cloud Functions host and a backend that only its paths are sent to.
+  smart_home_backend_host = "${var.smart_home_region}-${var.gcp_project}.cloudfunctions.net"
 }
 
 # The shared-secret gate value, read from the same Secret Manager secret the
@@ -45,6 +49,28 @@ resource "fastly_service_vcl" "cdn" {
     override_host     = local.backend_host
     shield            = var.backend_shield
     weight            = 100
+  }
+
+  # get-smart-home and everything under it go to its own region's host.
+  condition {
+    name      = "Smart home path"
+    type      = "REQUEST"
+    statement = "req.url.path ~ \"^/${var.smart_home_function}(/|$)\""
+    priority  = 10
+  }
+
+  backend {
+    name              = "GCP Cloud functions (smart home)"
+    address           = local.smart_home_backend_host
+    port              = 443
+    use_ssl           = true
+    ssl_check_cert    = true
+    ssl_cert_hostname = local.smart_home_backend_host
+    ssl_sni_hostname  = local.smart_home_backend_host
+    override_host     = local.smart_home_backend_host
+    shield            = var.backend_shield
+    weight            = 100
+    request_condition = "Smart home path"
   }
 
   # HSTS on responses.
