@@ -14,18 +14,6 @@ variable "gcp_project" {
 variable "gcp_region" {
   description = "GCP region the Cloud Functions run in; combined with the project to form the backend host."
   type        = string
-  default     = "europe-west2"
-}
-
-variable "smart_home_function" {
-  description = "Name of the Cloud Run function that serves the smart home page, which is also the path prefix routed to it."
-  type        = string
-  default     = "get-smart-home"
-}
-
-variable "smart_home_region" {
-  description = "GCP region the smart home function runs in; combined with the project to form its backend host."
-  type        = string
   default     = "europe-west1"
 }
 
